@@ -10,6 +10,8 @@
  */
 
 import './filters/extend-attributes';         // PR 1-4: adds custom attrs to core/table
+// 0.2.1: keeps <= 0.2.0 tables (no scope="row") valid. Must load after extend-attributes.
+import './filters/deprecate-row-scope';
 import './variation';                          // registers the Enhanced Table variation
 import './filters/with-inspector-controls';   // PR 1-4: InspectorControls panel
 import './filters/with-extra-props';          // PR 1-3: editor wrapper classes + styles

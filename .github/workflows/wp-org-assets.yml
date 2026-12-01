@@ -28,6 +28,32 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # The sync below mirrors .wordpress-org/ exactly: any file that exists in
+      # SVN /assets/ (including subfolders such as blueprints/) but not in
+      # .wordpress-org/ gets deleted on wordpress.org. Stop before that happens.
+      - name: Guard against deleting WP.org assets
+        run: |
+          set -euo pipefail
+          base="https://plugins.svn.wordpress.org/${GITHUB_REPOSITORY#*/}/assets/"
+          list() { curl -fsSL "$base$1" | grep -oE 'href="[^"?]+"' | sed -E 's/^href="(.*)"$/\1/' | grep -vE '^(\.\./|/|https?:)' || true; }
+          missing=""; count=0
+          walk() {
+            local entry
+            for entry in $(list "$1"); do
+              case "$entry" in
+                */) walk "$1$entry" ;;
+                *) count=$((count + 1)); [ -e ".wordpress-org/$1$entry" ] || missing="$missing $1$entry" ;;
+              esac
+            done
+          }
+          walk ""
+          if [ -n "$missing" ]; then
+            echo "::error::These files are on wordpress.org (SVN assets/) but not in .wordpress-org/, so the sync would delete them:$missing"
+            echo "Add them to .wordpress-org/ (or remove them from SVN on purpose) and re-run."
+            exit 1
+          fi
+          echo "All $count SVN assets are present in .wordpress-org/."
+
       - name: Sync assets and readme to WP.org SVN
         uses: 10up/action-wordpress-plugin-asset-update@stable
         env:

@@ -25,6 +25,7 @@
 
 import { addFilter } from '@wordpress/hooks';
 import { cloneElement, Children, isValidElement } from '@wordpress/element';
+import { isLegacyNoRowScopeSave } from './deprecate-row-scope';
 
 // Detect the rendered HTML tag of a cell element.
 // core/table renders cells via <RichText.Content tagName="td|th" ... />, so the
@@ -41,7 +42,9 @@ function cellTag( cell ) {
 	return cell.props?.tagName ?? null;
 }
 
-// Add scope="row" to the first <td> child of a <tr>.
+// Add scope="row" to the first cell of a <tr> when that cell is a <td>.
+// A row that already starts with a <th> is left alone (core outputs its own
+// scope there); later cells are never touched.
 function annotateRow( row ) {
 	if ( ! isValidElement( row ) || row.type !== 'tr' ) {
 		return row;
@@ -49,10 +52,13 @@ function annotateRow( row ) {
 
 	let firstCellSeen = false;
 	const newChildren = Children.map( row.props.children, ( cell ) => {
-		if ( firstCellSeen || cellTag( cell ) !== 'td' ) {
+		if ( firstCellSeen || ! isValidElement( cell ) ) {
 			return cell;
 		}
 		firstCellSeen = true;
+		if ( cellTag( cell ) !== 'td' ) {
+			return cell;
+		}
 		// RichText.Content forwards unknown props as HTML attributes on the
 		// rendered tag, so setting `scope` here produces <td scope="row">.
 		return cloneElement( cell, { scope: 'row' } );
@@ -71,10 +77,28 @@ function annotateSection( section ) {
 }
 
 // Return a new <table> element with scope="row" on first body/foot cells.
+//
+// core/table's save() does not put <tbody>/<tfoot> directly inside <table>:
+// it renders them through an internal `Section` component,
+// i.e. <Section type="body" rows={ … } />. The element we get here is the
+// un-rendered tree, so we render that component ourselves (it is a plain
+// function without hooks) to reach the real <tbody>/<tfoot> and its cells.
+// Direct host <tbody>/<tfoot> elements are still handled in case core
+// changes its save() implementation.
 function tableWithRowScopes( table ) {
 	const newChildren = Children.map( table.props.children, ( child ) => {
-		if ( isValidElement( child ) && ( child.type === 'tbody' || child.type === 'tfoot' ) ) {
+		if ( ! isValidElement( child ) ) {
+			return child;
+		}
+		if ( child.type === 'tbody' || child.type === 'tfoot' ) {
 			return annotateSection( child );
+		}
+		if (
+			typeof child.type === 'function' &&
+			( child.props?.type === 'body' || child.props?.type === 'foot' )
+		) {
+			const section = child.type( child.props );
+			return section ? annotateSection( section ) : section;
 		}
 		return child;
 	} );
@@ -105,7 +129,9 @@ addFilter(
 			let table = child;
 
 			// PR 2: scope="row" on first body/foot cells.
-			if ( firstColumn ) {
+			// Skipped when validating against the <= 0.2.0 deprecation,
+			// which reproduces the old output without scope="row".
+			if ( firstColumn && ! isLegacyNoRowScopeSave( blockType ) ) {
 				table = tableWithRowScopes( table );
 			}
 
