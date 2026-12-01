@@ -18,7 +18,7 @@ to see the header stick.
 | Feature | PR | Status |
 |---|---|---|
 | Sticky header row | 1 | ✅ Shipped in 0.1.0 |
-| Styled first column (bold + `scope="row"`) | 2 | ✅ Shipped in 0.2.0 |
+| Styled first column (bold + `scope="row"`) | 2 | ✅ Shipped in 0.2.0, `scope="row"` fixed in 0.2.1 |
 | Header + first-column colour pickers in the Styles tab | 2 | ✅ Shipped in 0.2.0 |
 | Sticky first column | 3 | 🔲 Planned for 0.3.0 |
 | Merge / unmerge cells | 4 | 🔲 Planned for 0.4.0 |

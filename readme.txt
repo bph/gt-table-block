@@ -2,9 +2,9 @@
 Contributors: bph
 Tags: block, table, gutenberg, block-editor, block-variation
 Requires at least: 6.6
-Tested up to: 6.9
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ Source code, build tools, issue tracker, and development log: https://github.com
 The plugin is built with `@wordpress/scripts` (see the repository's README for build instructions). Each tagged release on GitHub corresponds to the stable tag published here.
 
 == Changelog ==
+
+= 0.2.1 =
+* Fixed: **Style first column** now really adds `scope="row"` to the first cell of each body/foot row when it is a `<td>`. In 0.2.0 the attribute was never written. Tables saved with 0.2.0 keep working: they load without a block validation error and pick up `scope="row"` the next time the post is saved.
+* Fixed: the Live Preview demo table no longer shows a block validation notice.
+* Tested up to WordPress 7.2.
 
 = 0.2.0 =
 * New feature: **Style first column**. Toggle in the Enhanced Table panel makes the first body/foot cells bold and adds `scope="row"` to them in the saved HTML for screen-reader semantics (Gutenberg #1470). Includes a colour picker for the column background, or theme-wide via the `--gt-first-column-bg` CSS variable.
