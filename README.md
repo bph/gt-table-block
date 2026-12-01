@@ -9,9 +9,9 @@ subsequent releases.
 
 One click spins up a clean WordPress in your browser with the latest release of
 this plugin installed and a sample post (the WordPress 7.0 design-tools roster
-table) already published. Sticky header is on with a 25 px top offset to
-simulate a fixed admin bar, and the first column is styled — scroll the page
-to see the header stick.
+table) already published. Sticky header is on (it sits below the admin bar
+automatically while you're logged in) and the first column is styled — scroll
+the page to see the header stick.
 
 ## Features
 

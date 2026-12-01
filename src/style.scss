@@ -7,12 +7,20 @@
 
 // ── PR 1: Sticky Header ─────────────────────────────────────────────────────
 //
-// --gt-sticky-header-offset defaults to 0px.
-// Sites with a fixed nav bar can override it globally:
+// The header sticks below the WordPress admin bar automatically, using the
+// same variables core uses for sticky Group blocks: --wp-admin--admin-bar--height
+// only exists while the admin bar is showing (32px, 46px on tablets), and on
+// screens up to 600px the admin bar scrolls away, so no offset is needed there.
+// Logged-out visitors therefore get no gap above the header.
+//
+// --gt-sticky-header-offset (default 0px) is added on top, for themes with
+// their own fixed header. Override it globally:
 //   .wp-block-table { --gt-sticky-header-offset: 60px; }
 // Or per-block via the offset control in InspectorControls (set as inline style).
 
 .wp-block-table.has-sticky-header {
+	--gt-admin-bar-offset: var(--wp-admin--admin-bar--height, 0px);
+
 	// Core sets `overflow-x: auto` on .wp-block-table for horizontal scrolling
 	// of wide tables. That creates a scrolling context on the <figure> which
 	// traps position: sticky on the header — the <th> can only stick within the
@@ -24,7 +32,7 @@
 
 	thead th {
 		position: sticky;
-		top: var(--gt-sticky-header-offset, 0px);
+		top: calc(var(--gt-admin-bar-offset, 0px) + var(--gt-sticky-header-offset, 0px));
 		z-index: 2;
 
 		// Sticky cells must be fully opaque or body rows scroll through them.
@@ -45,6 +53,14 @@
 		// Maintain the bottom border visually — sticky cells with border-collapse
 		// can lose their bottom border as rows scroll under them.
 		box-shadow: inset 0 -1px 0 currentColor;
+	}
+}
+
+// Up to 600px the admin bar is position: absolute and scrolls away with the
+// page (same breakpoint core uses for --wp-admin--admin-bar--position-offset).
+@media screen and (max-width: 600px) {
+	.wp-block-table.has-sticky-header {
+		--gt-admin-bar-offset: 0px;
 	}
 }
 

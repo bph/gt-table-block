@@ -16,7 +16,7 @@ GT Table Block extends the built-in `core/table` block with optional features th
 
 **Available in this release:**
 
-* **Sticky header row** — the `<thead>` row pins to the top of the viewport while the table body scrolls. Includes a numeric offset control for sites with a fixed admin bar or site header. Pure CSS at runtime (no frontend JavaScript). The sticky background is an opaque CSS variable with full theme.json customization support (see FAQ below).
+* **Sticky header row** — the `<thead>` row pins to the top of the viewport while the table body scrolls. Sticks below the WordPress admin bar automatically when it is showing, with no gap for logged-out visitors. An optional offset control adds space for a theme's own fixed site header. Pure CSS at runtime (no frontend JavaScript). The sticky background is an opaque CSS variable with full theme.json customization support (see FAQ below).
 * **Styled first column** — gives the first column the same visual weight as the header row (bold, optional themeable background) and adds `scope="row"` to those cells in the saved markup so screen readers announce them as row headers. Addresses Gutenberg core issue #1470 (open since 2017). Pure CSS for the styling; the a11y attribute is added at save time only, so the editor preview stays unchanged.
 
 **Planned for future releases:**
@@ -84,6 +84,7 @@ The plugin is built with `@wordpress/scripts` (see the repository's README for b
 
 = 0.2.1 =
 * Fixed: **Style first column** now really adds `scope="row"` to the first cell of each body/foot row when it is a `<td>`. In 0.2.0 the attribute was never written. Tables saved with 0.2.0 keep working: they load without a block validation error and pick up `scope="row"` the next time the post is saved.
+* Fixed: the sticky header no longer leaves a gap above it for logged-out visitors. The admin bar height is now added automatically, only while the admin bar is showing; the offset setting is for a theme's own fixed header. If you set the offset to make room for the admin bar, set it back to 0.
 * Fixed: the Live Preview demo table no longer shows a block validation notice.
 * Tested up to WordPress 7.2.
 

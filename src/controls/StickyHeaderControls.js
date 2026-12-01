@@ -40,7 +40,7 @@ export default function StickyHeaderControls( { attributes, setAttributes } ) {
 				<NumberControl
 					label={ __( 'Sticky header offset (px)', 'gt-table-block' ) }
 					help={ __(
-						'Add an offset if your site has a fixed header or admin bar. Sets --gt-sticky-header-offset.',
+						'Extra space for a fixed site header in your theme. The WordPress admin bar is accounted for automatically. Sets --gt-sticky-header-offset.',
 						'gt-table-block'
 					) }
 					value={ stickyHeaderOffset }
